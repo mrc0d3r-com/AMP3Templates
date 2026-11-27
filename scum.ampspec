@@ -71,6 +71,21 @@
     },
     {
       "UpdateSource": "FetchURL",
+      "UpdateStageName": "SCUMServerWrapper Source Download",
+      "UpdateSourcePlatform": "Windows",
+      "UpdateSourceData": "https://raw.githubusercontent.com/<YOUR_GITHUB_USER>/AMP3Templates/main/configtemplates/scum/SCUMServerWrapper.cs",
+      "UpdateSourceArgs": "SCUMServerWrapper.cs",
+      "UpdateSourceTarget": "{{$FullBaseDir}}SCUM/Binaries/Win64"
+    },
+    {
+      "UpdateSource": "Executable",
+      "UpdateStageName": "SCUMServerWrapper Compile",
+      "UpdateSourcePlatform": "Windows",
+      "UpdateSourceData": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe",
+      "UpdateSourceArgs": "/nologo /out:\"{{$FullBaseDir}}SCUM\\Binaries\\Win64\\SCUMServerWrapper.exe\" \"{{$FullBaseDir}}SCUM\\Binaries\\Win64\\SCUMServerWrapper.cs\""
+    },
+    {
+      "UpdateSource": "FetchURL",
       "UpdateStageName": "Proton GE Download",
       "UpdateSourceData": "{{SpecificReleaseVersion.downloadUrl}}",
       "UpdateSourceTarget": "{{$FullRootDir}}.proton"
