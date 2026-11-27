@@ -73,7 +73,7 @@
       "UpdateSource": "FetchURL",
       "UpdateStageName": "SCUMServerWrapper Source Download",
       "UpdateSourcePlatform": "Windows",
-      "UpdateSourceData": "https://raw.githubusercontent.com/<YOUR_GITHUB_USER>/AMP3Templates/main/configtemplates/scum/SCUMServerWrapper.cs",
+      "UpdateSourceData": "https://raw.githubusercontent.com/mrc0d3r-com/AMP3Templates/main/configtemplates/scum/SCUMServerWrapper.cs",
       "UpdateSourceArgs": "SCUMServerWrapper.cs",
       "UpdateSourceTarget": "{{$FullBaseDir}}SCUM/Binaries/Win64"
     },
