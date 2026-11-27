@@ -13,6 +13,7 @@
     "MonitorChildProcessName": "^.*{{$WineBaseDir}}SCUM\\\\Binaries\\\\Win64\\\\SCUMServer\\.exe.*-Port={{$ServerPort}}.*$",
     "ExitMethod": "String",
     "ExitString": "stop",
+    "ExitTimeout": 120,
     "ExitFile": "app_exit.lck"
   },
   "Management": {
