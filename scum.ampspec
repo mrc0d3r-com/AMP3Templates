@@ -4,19 +4,19 @@
   "Lifecycle": {
     "RootDir": "./scum/",
     "BaseDirectory": "./scum/3792580/",
-    "ExecutableWin": "3792580\\SCUM\\Binaries\\Win64\\SCUMServer.exe",
+    "ExecutableWin": "3792580\\SCUM\\Binaries\\Win64\\SCUMServerWrapper.exe",
     "ExecutableLinux": ".proton/proton",
     "WorkingDir": "3792580",
     "LinuxCommandLineArgs": "runinprefix \u0022{{$FullBaseDir}}SCUM/Binaries/Win64/SCUMServer.exe\u0022",
     "CommandLineArgs": "{{$PlatformArgs}} SCUM -Port={{$ServerPort}} -QueryPort={{$QueryPort}} -MaxPlayers={{$MaxUsers}} {{nobattleye}}{{$FormattedArgs}} {{CustomArgs}}",
     "CommandLineParameterFormat": "-{0}={1}",
     "MonitorChildProcessName": "^.*{{$WineBaseDir}}SCUM\\\\Binaries\\\\Win64\\\\SCUMServer\\.exe.*-Port={{$ServerPort}}.*$",
-    "ExitMethod": "OS_CLOSE",
+    "ExitMethod": "String",
     "ExitString": "stop",
     "ExitFile": "app_exit.lck"
   },
   "Management": {
-    "HasWriteableConsole": false,
+    "HasWriteableConsole": true,
     "HasReadableConsole": false,
     "AdminMethod": "TailLogFile",
     "UseRandomAdminPassword": true,
