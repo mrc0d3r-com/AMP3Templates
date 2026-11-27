@@ -24,7 +24,7 @@
     "RCONConnectDelaySeconds": 10,
     "RCONHeartbeatCommand": "ping",
     "TailLogFilePath": "{{$FullBaseDir}}SCUM/Saved/Logs/SCUM.log",
-    "MaxUsers": 64,
+    "MaxUsers": 128,
     "EnvironmentVariables": {
       "SteamAppId": "513710",
       "STEAM_COMPAT_DATA_PATH": "{{$FullRootDir}}.proton/compatdata",
