@@ -154,14 +154,14 @@
     {
       "FieldName": "$MaxUsers",
       "ParamFieldName": "General.scum.MaxPlayers",
-      "DefaultValue": "64",
+      "DefaultValue": "128",
       "Category": "category.scum:stadia_controller",
       "Subcategory": "category.server:dns:1",
       "DisplayName": "setting.$MaxUsers.name",
       "Description": "setting.$MaxUsers.desc",
       "Keywords": "maximum,players,clients,limit,maxplayers,slots",
       "InputType": "number",
-      "Placeholder": "64",
+      "Placeholder": "128",
       "Suffix": "users",
       "MinValue": 1,
       "MaxValue": 128
