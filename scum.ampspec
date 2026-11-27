@@ -35,7 +35,7 @@
   "Metadata": {
     "DisplayName": "meta.name",
     "Description": "meta.description",
-    "Author": "Greelan",
+    "Author": "MrC0d3r",
     "URL": "https://scum.game/",
     "DisplayImageSource": "steam:513710",
     "EndpointURIFormat": "{ip}:{GenericModule.App.Ports.$ClientPort}",
