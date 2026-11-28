@@ -25,7 +25,7 @@
     "RCONConnectDelaySeconds": 10,
     "RCONHeartbeatCommand": "ping",
     "TailLogFilePath": "{{$FullBaseDir}}SCUM/Saved/Logs/SCUM.log",
-    "MaxUsers": 128,
+    "MaxUsers": 64,
     "EnvironmentVariables": {
       "SteamAppId": "513710",
       "STEAM_COMPAT_DATA_PATH": "{{$FullRootDir}}.proton/compatdata",
@@ -170,7 +170,7 @@
     {
       "FieldName": "$MaxUsers",
       "ParamFieldName": "General.scum.MaxPlayers",
-      "DefaultValue": "128",
+      "DefaultValue": "64",
       "Category": "category.scum:stadia_controller",
       "Subcategory": "category.server:dns:1",
       "DisplayName": "setting.$MaxUsers.name",
