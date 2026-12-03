@@ -29,7 +29,8 @@
     "EndpointURIFormat": "",
     "SpecificDockerImage": "cubecoders/amp3base:java-lts",
     "EULALocation": "https://www.minecraft.net/en-us/eula",
-    "ConfigVersion": "1"
+    "ConfigVersion": "1",
+    "AppIsMultiIPAware": true
   },
   "Console": {
     "FilterMatchRegex": "^>+\\s*",
