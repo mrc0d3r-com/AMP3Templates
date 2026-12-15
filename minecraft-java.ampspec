@@ -35,15 +35,15 @@
   "Console": {
     "FilterMatchRegex": "^>+\\s*",
     "ThrowawayMessageRegex": "^\\s*>+\\s*$",
-    "AppReadyRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: Done \\([\\d.,]+s\\)! For help, type \"help\"",
-    "PreConnectRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: UUID of player (?<id>[^ ]+) is (?<userid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
+    "AppReadyRegex": "^(?:\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}:|\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} \\[[A-Z]+\\](?: \\[Minecraft-Server\\])?) Done \\([\\d.,]+s\\)! For help, type \"help\"",
+    "PreConnectRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: UUID of player (?<id>[^ ]+) is (?<userid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
     "UserIdKind": "minecraft-uuid",
-    "UserJoinRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<username>[^ ]+?)\\[\\/(?<endpoint>.+?)\\] logged in with entity id",
-    "UserLeaveRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<username>[^ ]+?) left the game$",
-    "UserChatRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: <(?<username>.+?)> (?<message>.+)$",
-    "MetricsRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: Can't keep up! Is the server overloaded\\? Running (?<Lag>\\d+)ms or \\d+ ticks behind$",
-    "StartupProgressRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<stage>Preparing spawn area): (?<PercentageComplete>\\d+)%$",
-    "LogRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: (?<level>[A-Z]+))?\\](?: \\[(?<origin>[^\\]]*?)(?:\\/(?<level>[A-Z]+))?\\])?(?: \\[[^\\]]*\\])?: (?<message>.*)$"
+    "UserJoinRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<username>[^ ]+?)\\[\\/(?<endpoint>.+?)\\] logged in with entity id",
+    "UserLeaveRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<username>[^ ]+?) left the game$",
+    "UserChatRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: <(?<username>.+?)> (?<message>.+)$",
+    "MetricsRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: Can't keep up! Is the server overloaded\\? Running (?<Lag>\\d+)ms or \\d+ ticks behind$",
+    "StartupProgressRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<stage>Preparing spawn area): (?<PercentageComplete>\\d+)%$",
+    "LogRegex": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: (?<level>[A-Z]+))?\\](?: \\[(?<origin>[^\\]]*?)(?:\\/(?<level>[A-Z]+))?\\])?(?: \\[[^\\]]*\\])?: (?<message>.*)$"
   },
   "PortReferences": {
     "PrimaryApplicationPortRef": "ServerPort"
@@ -110,6 +110,24 @@
       "UpdateSourceArgs": "server.jar",
       "UpdateSourceTarget": "{{$FullBaseDir}}",
       "OverwriteExistingFiles": true,
+      "UpdateSourceConditionSetting": "ServerType",
+      "UpdateSourceConditionValue": "Forge"
+    },
+    {
+      "UpdateSource": "Bash",
+      "UpdateStageName": "Forge Server Jar",
+      "UpdateSourcePlatform": "Linux",
+      "UpdateStageDescription": "Forge for Minecraft 1.16.5 and older installs a server jar of its own, which then replaces the starter",
+      "UpdateSourceArgs": "for f in forge-{{ForgeVersion}}.jar forge-{{ForgeVersion}}-universal.jar minecraftforge-universal-{{ForgeVersion}}.jar; do if [ -f $f ]; then cp -f $f server.jar; fi; done",
+      "UpdateSourceConditionSetting": "ServerType",
+      "UpdateSourceConditionValue": "Forge"
+    },
+    {
+      "UpdateSource": "CMD",
+      "UpdateStageName": "Forge Server Jar",
+      "UpdateSourcePlatform": "Windows",
+      "UpdateStageDescription": "Forge for Minecraft 1.16.5 and older installs a server jar of its own, which then replaces the starter",
+      "UpdateSourceArgs": "(for %f in (forge-{{ForgeVersion}}.jar forge-{{ForgeVersion}}-universal.jar minecraftforge-universal-{{ForgeVersion}}.jar) do @if exist %f copy /y %f server.jar >nul) & exit /b 0",
       "UpdateSourceConditionSetting": "ServerType",
       "UpdateSourceConditionValue": "Forge"
     },
@@ -1326,7 +1344,7 @@
       "Id": "blockPlaced",
       "Name": "event.blockPlaced.name",
       "Description": "event.blockPlaced.desc",
-      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: \\[(?<User>[^\\]]+?): Changed the block at (?<Position>(?<X>-?\\d+), (?<Y>-?\\d+), (?<Z>-?\\d+))\\]",
+      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: \\[(?<User>[^\\]]+?): Changed the block at (?<Position>(?<X>-?\\d+), (?<Y>-?\\d+), (?<Z>-?\\d+))\\]",
       "ParamMap": {
         "User": {
           "Name": "event.blockPlaced.param.User.name",
@@ -1342,31 +1360,31 @@
       "Id": "advancementMade",
       "Name": "event.advancementMade.name",
       "Description": "event.advancementMade.desc",
-      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<User>\\S+) has made the advancement \\[(?<Advancement>.+?)\\]$"
+      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<User>\\S+) has made the advancement \\[(?<Advancement>.+?)\\]$"
     },
     {
       "Id": "goalReached",
       "Name": "event.goalReached.name",
       "Description": "event.goalReached.desc",
-      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<User>\\S+) has reached the goal \\[(?<Goal>.+?)\\]$"
+      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<User>\\S+) has reached the goal \\[(?<Goal>.+?)\\]$"
     },
     {
       "Id": "challengeCompleted",
       "Name": "event.challengeCompleted.name",
       "Description": "event.challengeCompleted.desc",
-      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<User>\\S+) has completed the challenge \\[(?<Challenge>.+?)\\]$"
+      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<User>\\S+) has completed the challenge \\[(?<Challenge>.+?)\\]$"
     },
     {
       "Id": "achievementEarned",
       "Name": "event.achievementEarned.name",
       "Description": "event.achievementEarned.desc",
-      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<User>\\S+) has just earned the achievement \\[(?<Achievement>.+)\\]$"
+      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<User>\\S+) has just earned the achievement \\[(?<Achievement>.+)\\]$"
     },
     {
       "Id": "userKilled",
       "Name": "event.userKilled.name",
       "Description": "event.userKilled.desc",
-      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<User>\\S+) was (?<Cause>.+?) by (?<Killer>.+)$",
+      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: (?<User>\\S+) was (?<Cause>.+?) by (?<Killer>.+)$",
       "ParamMap": {
         "User": {
           "Name": "event.userKilled.param.User.name",
@@ -1386,7 +1404,7 @@
       "Id": "serverLagging",
       "Name": "event.serverLagging.name",
       "Description": "event.serverLagging.desc",
-      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: Can't keep up! (?:Is the server overloaded\\? Running (?<MillisecondsBehind>\\d+)ms or (?<TicksSkipped>\\d+) ticks? behind|Did the system time change, or is the server overloaded\\? Running (?<MillisecondsBehind>\\d+)ms behind, skipping (?<TicksSkipped>\\d+) tick\\(?s?\\)?)$",
+      "Expression": "^\\[\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?: [A-Z]+)?\\](?: \\[[^\\]]*\\]){0,2}: Can't keep up! (?:Is the server overloaded\\? Running (?<MillisecondsBehind>\\d+)ms or (?<TicksSkipped>\\d+) ticks? behind|Did the system time change, or is the server overloaded\\? Running (?<MillisecondsBehind>\\d+)ms behind, skipping (?<TicksSkipped>\\d+) tick\\(?s?\\)?)$",
       "ParamMap": {
         "MillisecondsBehind": {
           "Name": "event.serverLagging.param.MillisecondsBehind.name",
@@ -1425,7 +1443,7 @@
       "setting.FoliaBuild.name": "Folia build",
       "setting.FoliaBuild.desc": "Which Folia build to install. Choose the Minecraft version first.",
       "setting.ForgeVersion.name": "Forge version",
-      "setting.ForgeVersion.desc": "Which Forge version to install. The list is every published build, newest first. Type a Minecraft version to narrow it down.",
+      "setting.ForgeVersion.desc": "Which Forge version to install. The list is every published build, newest first. Type a Minecraft version to narrow it down. Forge for Minecraft 1.16.5 and older runs on Java 8, so choose Java 8 for it.",
       "setting.NeoForgeVersion.name": "NeoForge version",
       "setting.NeoForgeVersion.desc": "Which NeoForge version to install. Type a Minecraft version to narrow the list down.",
       "setting.FabricMinecraftVersion.name": "Minecraft version (Fabric)",
@@ -1642,7 +1660,7 @@
       "setting.FoliaBuild.name": "Folia-Build",
       "setting.FoliaBuild.desc": "Welcher Folia-Build installiert wird. Wählen Sie zuerst die Minecraft-Version.",
       "setting.ForgeVersion.name": "Forge-Version",
-      "setting.ForgeVersion.desc": "Welche Forge-Version installiert wird. Die Liste enthält alle veröffentlichten Builds, neueste zuerst. Geben Sie eine Minecraft-Version ein, um sie einzugrenzen.",
+      "setting.ForgeVersion.desc": "Welche Forge-Version installiert wird. Die Liste enthält alle veröffentlichten Builds, neueste zuerst. Geben Sie eine Minecraft-Version ein, um sie einzugrenzen. Forge für Minecraft 1.16.5 und älter läuft mit Java 8, wählen Sie dafür also Java 8.",
       "setting.NeoForgeVersion.name": "NeoForge-Version",
       "setting.NeoForgeVersion.desc": "Welche NeoForge-Version installiert wird. Geben Sie eine Minecraft-Version ein, um die Liste einzugrenzen.",
       "setting.FabricMinecraftVersion.name": "Minecraft-Version (Fabric)",
@@ -1849,7 +1867,7 @@
       "setting.FoliaBuild.name": "Build Folia",
       "setting.FoliaBuild.desc": "Quel build de Folia installer. Choisissez d'abord la version de Minecraft.",
       "setting.ForgeVersion.name": "Version de Forge",
-      "setting.ForgeVersion.desc": "Quelle version de Forge installer. La liste contient tous les builds publiés, du plus récent au plus ancien. Saisissez une version de Minecraft pour la restreindre.",
+      "setting.ForgeVersion.desc": "Quelle version de Forge installer. La liste contient tous les builds publiés, du plus récent au plus ancien. Saisissez une version de Minecraft pour la restreindre. Forge pour Minecraft 1.16.5 et les versions antérieures fonctionne avec Java 8, choisissez donc Java 8 pour celui-ci.",
       "setting.NeoForgeVersion.name": "Version de NeoForge",
       "setting.NeoForgeVersion.desc": "Quelle version de NeoForge installer. Saisissez une version de Minecraft pour restreindre la liste.",
       "setting.FabricMinecraftVersion.name": "Version de Minecraft (Fabric)",
@@ -2055,7 +2073,7 @@
       "setting.FoliaBuild.name": "Folia-build",
       "setting.FoliaBuild.desc": "Welke Folia-build wordt geïnstalleerd. Kies eerst de Minecraft-versie.",
       "setting.ForgeVersion.name": "Forge-versie",
-      "setting.ForgeVersion.desc": "Welke Forge-versie wordt geïnstalleerd. De lijst bevat elke uitgebrachte build, nieuwste eerst. Typ een Minecraft-versie om de lijst te beperken.",
+      "setting.ForgeVersion.desc": "Welke Forge-versie wordt geïnstalleerd. De lijst bevat elke uitgebrachte build, nieuwste eerst. Typ een Minecraft-versie om de lijst te beperken. Forge voor Minecraft 1.16.5 en ouder draait op Java 8, dus kies daarvoor Java 8.",
       "setting.NeoForgeVersion.name": "NeoForge-versie",
       "setting.NeoForgeVersion.desc": "Welke NeoForge-versie wordt geïnstalleerd. Typ een Minecraft-versie om de lijst te beperken.",
       "setting.FabricMinecraftVersion.name": "Minecraft-versie (Fabric)",
