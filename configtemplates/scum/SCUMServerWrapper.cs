@@ -70,7 +70,15 @@ class SCUMServerWrapper
         ref STARTUPINFO lpStartupInfo, out PROCESS_INFORMATION lpProcessInformation);
 
     [DllImport("kernel32.dll", SetLastError = true)]
+    static extern uint WaitForSingleObject(IntPtr hHandle, uint dwMilliseconds);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool GetExitCodeProcess(IntPtr hProcess, out uint lpExitCode);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
     static extern bool CloseHandle(IntPtr hObject);
+
+    const uint INFINITE = 0xFFFFFFFF;
 
     static bool logEnabled;
     static string logPath;
@@ -166,7 +174,6 @@ class SCUMServerWrapper
         Log("Started SCUMServer.exe PID=" + pi.dwProcessId);
         CloseHandle(pi.hThread);
 
-        Process child = Process.GetProcessById(pi.dwProcessId);
         string selfExe = Process.GetCurrentProcess().MainModule.FileName;
 
         if (ampIn != null)
@@ -187,8 +194,10 @@ class SCUMServerWrapper
                                 CreateNoWindow = true
                             }))
                             {
-                                helper.WaitForExit(5000);
-                                Log("CTRL_C_EVENT helper exited with code " + helper.ExitCode);
+                                if (helper.WaitForExit(5000))
+                                    Log("CTRL_C_EVENT helper exited with code " + helper.ExitCode);
+                                else
+                                    Log("CTRL_C_EVENT helper did not exit within 5 seconds");
                             }
                             break;
                         }
@@ -201,10 +210,11 @@ class SCUMServerWrapper
             });
         }
 
-        child.WaitForExit();
-        int code = child.ExitCode;
-        Log("SCUMServer.exe exited with code " + code);
+        WaitForSingleObject(pi.hProcess, INFINITE);
+        uint exitCode;
+        GetExitCodeProcess(pi.hProcess, out exitCode);
+        Log("SCUMServer.exe exited with code " + exitCode);
         CloseHandle(pi.hProcess);
-        return code;
+        return (int)exitCode;
     }
 }
