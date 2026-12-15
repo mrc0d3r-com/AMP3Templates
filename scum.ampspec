@@ -30,7 +30,8 @@
       "SteamAppId": "513710",
       "STEAM_COMPAT_DATA_PATH": "{{$FullRootDir}}.proton/compatdata",
       "STEAM_COMPAT_CLIENT_INSTALL_PATH": "{{$FullBaseDir}}.steam/steam",
-      "HOME": "{{$FullBaseDir}}"
+      "HOME": "{{$FullBaseDir}}",
+      "SCUM_WRAPPER_LOG": "{{WrapperLog}}"
     }
   },
   "Metadata": {
@@ -257,6 +258,21 @@
       "InputType": "text"
     },
     {
+      "FieldName": "WrapperLog",
+      "ParamFieldName": "WrapperLog",
+      "DefaultValue": "",
+      "Category": "category.scum:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.WrapperLog.name",
+      "Description": "setting.WrapperLog.desc",
+      "Keywords": "wrapper,log,debug,diagnostics",
+      "InputType": "checkbox",
+      "EnumValues": {
+        "False": "",
+        "True": "1"
+      }
+    },
+    {
       "FieldName": "SpecificReleaseVersion",
       "ParamFieldName": "SpecificReleaseVersion",
       "Required": true,
@@ -310,6 +326,8 @@
       "setting.nobattleye.desc": "If set, BattlEye anti-cheat will be disabled on the server",
       "setting.CustomArgs.name": "Additional Command Line Arguments",
       "setting.CustomArgs.desc": "Specifies additional command line arguments (anything that begins with a - ) that are not otherwise set by AMP. Use with care",
+      "setting.WrapperLog.name": "Wrapper Debug Logging",
+      "setting.WrapperLog.desc": "If set, the SCUM shutdown wrapper writes diagnostic logs to 'SCUMServerWrapper.log' in 'SCUM/Binaries/Win64'. Enable only when troubleshooting start or stop problems",
       "setting.SpecificReleaseVersion.name": "Proton GE Release Version (Linux)",
       "setting.SpecificReleaseVersion.desc": "Sets the Proton GE [release version](https://github.com/GloriousEggroll/proton-ge-custom/releases) to install.",
       "category.updates": "Updates",
