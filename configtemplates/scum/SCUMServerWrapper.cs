@@ -118,6 +118,40 @@ class SCUMServerWrapper
         return err;
     }
 
+    // AMP may pass the whole argument string to the wrapper as one quoted argument
+    // (e.g. "\" SCUM -Port=7777 ...\""). Unwrap it so switches such as -Port reach
+    // the server as real arguments, and drop any leading empty quoted token.
+    static string NormalizeForwardArgs(string raw)
+    {
+        string s = raw.Trim();
+        bool changed = true;
+        while (changed && s.Length > 0)
+        {
+            changed = false;
+
+            if (s.Length >= 2 && s[0] == '"' && s[s.Length - 1] == '"' && HasNoInnerQuotes(s))
+            {
+                s = s.Substring(1, s.Length - 2).Trim();
+                changed = true;
+            }
+            else if (s.StartsWith("\"\"") && (s.Length == 2 || char.IsWhiteSpace(s[2])))
+            {
+                s = s.Substring(2).TrimStart();
+                changed = true;
+            }
+        }
+        return s;
+    }
+
+    static bool HasNoInnerQuotes(string s)
+    {
+        for (int i = 1; i < s.Length - 1; i++)
+        {
+            if (s[i] == '"') return false;
+        }
+        return true;
+    }
+
     static int Main(string[] args)
     {
         if (args.Length == 2 && args[0] == "--ctrlc")
@@ -131,11 +165,11 @@ class SCUMServerWrapper
         logPath = Path.Combine(baseDir, "SCUMServerWrapper.log");
 
         string envLog = Environment.GetEnvironmentVariable("SCUM_WRAPPER_LOG");
-        bool hasLogFlag = Regex.IsMatch(GetRawArgs(), @"(?i)(^|\s)--wrapper-log(?=\s|$)");
+        bool hasLogFlag = Regex.IsMatch(GetRawArgs(), @"(?i)(^|\s)--wrapper-log(?=\s|""|$)");
         logEnabled = hasLogFlag || string.Equals(envLog, "1", StringComparison.OrdinalIgnoreCase)
                                 || string.Equals(envLog, "true", StringComparison.OrdinalIgnoreCase);
 
-        string forwardArgs = Regex.Replace(GetRawArgs(), @"(?i)(^|\s)--wrapper-log(?=\s|$)", " ").Trim();
+        string forwardArgs = NormalizeForwardArgs(Regex.Replace(GetRawArgs(), @"(?i)(^|\s)--wrapper-log(?=\s|""|$)", " "));
 
         // Capture piped stdin before detaching any inherited console
         IntPtr hStdin = GetStdHandle(STD_INPUT_HANDLE);
