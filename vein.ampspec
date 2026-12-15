@@ -1,0 +1,578 @@
+{
+  "Id": "e4161021-bd97-4306-a8e7-ec1c32947e0f",
+  "TemplateSlug": "vein",
+  "Lifecycle": {
+    "RootDir": "./vein/",
+    "BaseDirectory": "./vein/2131400/",
+    "ExecutableWin": "2131400\\Vein\\Binaries\\Win64\\VeinServerWrapper.exe",
+    "ExecutableLinux": "/bin/bash",
+    "WorkingDir": "2131400",
+    "LinuxCommandLineArgs": "\"{{$FullBaseDir}}Vein/Binaries/Linux/vein-server-wrapper.sh\"",
+    "CommandLineArgs": "{{$PlatformArgs}} Vein -Port={{$GamePort}} -QueryPort={{$QueryPort}} {{MultiHome}}{{$FormattedArgs}} -UseGameSaveDir -stdout -FullStdOutLogOutput",
+    "CommandLineParameterFormat": "-{0}={1}",
+    "ApplicationReadyMode": "RegexMatch",
+    "MonitorChildProcessName": "^.*VeinServer-(?:Win64-Test\\.exe|Linux-Test).*-Port={{$GamePort}}.*$",
+    "ExitMethod": "String",
+    "ExitString": "stop",
+    "ExitTimeout": 120,
+    "ExitFile": "app_exit.lck"
+  },
+  "Management": {
+    "HasWriteableConsole": true,
+    "HasReadableConsole": true,
+    "UseRandomAdminPassword": true,
+    "PersistRandomPassword": true,
+    "SupportsIPv6": true,
+    "MaxUsers": 16,
+    "EnvironmentVariables": {
+      "LD_LIBRARY_PATH": "{{$FullRootDir}}linux64:%LD_LIBRARY_PATH%",
+      "SteamAppId": "1857950"
+    }
+  },
+  "Metadata": {
+    "DisplayName": "meta.name",
+    "Description": "meta.description",
+    "Author": "MrC0d3r",
+    "URL": "https://vein.gg/",
+    "DisplayImageSource": "steam:1857950",
+    "EndpointURIFormat": "steam://connect/{ip}:{GenericModule.App.Ports.$QueryPort}",
+    "SpecificDockerImage": "cubecoders/ampbase:debian",
+    "ContainerPolicy": "SupportedOnWindows, RecommendedOnLinux",
+    "ContainerPolicyReason": "The server requires the libasound2/libasound2t64, libatomic1 and libpulse0 packages on Linux. Using a container avoids the need for you to install these dependencies on the host.",
+    "AppIsMultiIPAware": true,
+    "ConfigVersion": "1",
+    "MinAMPVersion": "2.6.0.0"
+  },
+  "Console": {
+    "FilterMatchRegex": "(\\e\\[(\\d+;)*(\\d+)?[ABCDHJKfmsu]|\\e\\[?[?\\>\\=\\da-z]+|ProtonFixes\\[\\d+\\] WARN: Skipping fix execution\\. We are probably running a unit test\\.)",
+    "ThrowawayMessageRegex": "^(WARNING|ERROR): Shader.+$",
+    "AppReadyRegex": "^\\[[\\d.]+-[\\d.:]+\\]\\[[\\d ]+\\]LogInit: Display: Game Engine Initialized\\.$",
+    "UserJoinRegex": "^\\[[\\d\\.]+-[\\d\\.:]+\\]\\[[\\d ]+\\]LogNet: Login request: (?:\\?Password=.*)?\\?Name=(?<username>.+?)\\?\\?ID=(?<userid>\\d+?)\\?Ticket=(?:.*) userId: (?:.*) platform: (?:.*)$",
+    "UserLeaveRegex": "^\\[[\\d\\.]+-[\\d\\.:]+\\]\\[[\\d ]+\\]LogNet: UChannel::CleanUp: ChIndex == \\d+\\. Closing connection\\. (?:.*?) RemoteAddr: (?<userid>\\d+?):\\d+, (?:.*?)$",
+    "UserChatRegex": "^$",
+    "UpdateAvailableRegex": "^\\[\\d\\d:\\d\\d:\\d\\d\\] \\[INFO\\] A new server update is available! v[\\d\\.]+.$"
+  },
+  "PortReferences": {
+    "AdminPortRef": "0",
+    "PrimaryApplicationPortRef": "GamePort",
+    "UniversalSleepApplicationUDPPortRef": "GamePort",
+    "UniversalSleepSteamQueryPortRef": "QueryPort"
+  },
+  "UpdateStages": [
+    {
+      "UpdateSource": "SteamCMD",
+      "UpdateStageName": "VEIN Download",
+      "UpdateSourcePlatform": "All",
+      "UpdateSourceData": "2131400",
+      "UpdateSourceArgs": "1857950",
+      "UpdateSourceVersion": "{{ServerBranch}}"
+    },
+    {
+      "UpdateSource": "SteamCMD",
+      "UpdateStageName": "SteamCMD Component Download",
+      "UpdateSourcePlatform": "Linux",
+      "UpdateSourceData": "1007",
+      "UpdateSourceTarget": "{{$FullBaseDir}}Vein/Binaries/Linux"
+    },
+    {
+      "UpdateSource": "SteamCMD",
+      "UpdateStageName": "SteamCMD Component Download",
+      "UpdateSourcePlatform": "Windows",
+      "UpdateSourceData": "1007",
+      "UpdateSourceTarget": "{{$FullBaseDir}}Vein/Binaries/Win64"
+    },
+    {
+      "UpdateSource": "CopyFilePath",
+      "UpdateStageName": "Experimental Server Copy",
+      "UpdateSourcePlatform": "Linux",
+      "UpdateSourceData": "{{$FullBaseDir}}Vein/Binaries/Linux/VeinServer-Linux-Test",
+      "UpdateSourceArgs": "{{$FullBaseDir}}Vein/Binaries/Linux/VeinServer-Linux-DebugGame",
+      "OverwriteExistingFiles": true,
+      "UpdateSourceConditionSetting": "ServerBranch",
+      "UpdateSourceConditionValue": "experimental",
+      "SkipOnFailure": true
+    },
+    {
+      "UpdateSource": "CopyFilePath",
+      "UpdateStageName": "Experimental Server Copy",
+      "UpdateSourcePlatform": "Windows",
+      "UpdateSourceData": "{{$FullBaseDir}}Vein/Binaries/Win64/VeinServer-Win64-Test.exe",
+      "UpdateSourceArgs": "{{$FullBaseDir}}Vein/Binaries/Win64/VeinServer-Win64-DebugGame.exe",
+      "OverwriteExistingFiles": true,
+      "UpdateSourceConditionSetting": "ServerBranch",
+      "UpdateSourceConditionValue": "experimental",
+      "SkipOnFailure": true
+    },
+    {
+      "UpdateSource": "CreateDirectory",
+      "UpdateStageName": "Create Config Directory",
+      "UpdateSourcePlatform": "Windows",
+      "UpdateSourceArgs": "{{$FullBaseDir}}Vein/Saved/Config/WindowsServer"
+    },
+    {
+      "UpdateSource": "CreateDirectory",
+      "UpdateStageName": "Create Config Directory",
+      "UpdateSourcePlatform": "Linux",
+      "UpdateSourceArgs": "{{$FullBaseDir}}Vein/Saved/Config/LinuxServer"
+    },
+    {
+      "UpdateSource": "FetchURL",
+      "UpdateStageName": "Game.ini Download",
+      "UpdateSourcePlatform": "Windows",
+      "UpdateSourceData": "https://raw.githubusercontent.com/mrc0d3r-com/AMP3Templates/main/configtemplates/vein/game.ini",
+      "UpdateSourceArgs": "Game.ini",
+      "UpdateSourceTarget": "{{$FullBaseDir}}Vein/Saved/Config/WindowsServer"
+    },
+    {
+      "UpdateSource": "FetchURL",
+      "UpdateStageName": "Game.ini Download",
+      "UpdateSourcePlatform": "Linux",
+      "UpdateSourceData": "https://raw.githubusercontent.com/mrc0d3r-com/AMP3Templates/main/configtemplates/vein/game.ini",
+      "UpdateSourceArgs": "Game.ini",
+      "UpdateSourceTarget": "{{$FullBaseDir}}Vein/Saved/Config/LinuxServer"
+    },
+    {
+      "UpdateSource": "FetchURL",
+      "UpdateStageName": "VeinServerWrapper Source Download",
+      "UpdateSourcePlatform": "Windows",
+      "UpdateSourceData": "https://raw.githubusercontent.com/mrc0d3r-com/AMP3Templates/main/configtemplates/vein/VeinServerWrapper.cs",
+      "UpdateSourceArgs": "VeinServerWrapper.cs",
+      "UpdateSourceTarget": "{{$FullBaseDir}}Vein/Binaries/Win64"
+    },
+    {
+      "UpdateSource": "Executable",
+      "UpdateStageName": "VeinServerWrapper Compile",
+      "UpdateSourcePlatform": "Windows",
+      "UpdateSourceData": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe",
+      "UpdateSourceArgs": "/nologo /out:\"{{$FullBaseDir}}Vein\\Binaries\\Win64\\VeinServerWrapper.exe\" \"{{$FullBaseDir}}Vein\\Binaries\\Win64\\VeinServerWrapper.cs\""
+    },
+    {
+      "UpdateSource": "FetchURL",
+      "UpdateStageName": "VeinServerWrapper Linux Script Download",
+      "UpdateSourcePlatform": "Linux",
+      "UpdateSourceData": "https://raw.githubusercontent.com/mrc0d3r-com/AMP3Templates/main/configtemplates/vein/vein-server-wrapper.sh",
+      "UpdateSourceArgs": "vein-server-wrapper.sh",
+      "UpdateSourceTarget": "{{$FullBaseDir}}Vein/Binaries/Linux"
+    }
+  ],
+  "PortRequirements": [
+    {
+      "Name": "port.GamePort.name",
+      "Description": "port.GamePort.desc",
+      "Ref": "GamePort",
+      "Port": 7777,
+      "Protocol": "UDP"
+    },
+    {
+      "Name": "port.QueryPort.name",
+      "Description": "port.QueryPort.desc",
+      "Ref": "QueryPort",
+      "Port": 27015,
+      "Protocol": "UDP"
+    },
+    {
+      "Name": "port.RCONPort.name",
+      "Description": "port.RCONPort.desc",
+      "Ref": "RCONPort",
+      "Port": 7878,
+      "Protocol": "UDP"
+    }
+  ],
+  "Settings": [
+    {
+      "FieldName": "ServerName",
+      "ParamFieldName": "/Script/Vein.VeinGameSession.ServerName",
+      "DefaultValue": "AMP Powered VEIN Server",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.ServerName.name",
+      "Description": "setting.ServerName.desc",
+      "Keywords": "name,ServerName",
+      "InputType": "text"
+    },
+    {
+      "FieldName": "ServerDescription",
+      "ParamFieldName": "/Script/Vein.VeinGameSession.ServerDescription",
+      "DefaultValue": "",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.ServerDescription.name",
+      "Description": "setting.ServerDescription.desc",
+      "Keywords": "description,ServerDescription",
+      "InputType": "text"
+    },
+    {
+      "FieldName": "bPublic",
+      "ParamFieldName": "/Script/Vein.VeinGameSession.bPublic",
+      "DefaultValue": "True",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.bPublic.name",
+      "Description": "setting.bPublic.desc",
+      "Keywords": "public,visible,server,browser,bPublic",
+      "InputType": "checkbox",
+      "EnumValues": {
+        "False": "False",
+        "True": "True"
+      }
+    },
+    {
+      "FieldName": "Password",
+      "ParamFieldName": "/Script/Vein.VeinGameSession.Password",
+      "DefaultValue": "",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.Password.name",
+      "Description": "setting.Password.desc",
+      "Keywords": "server,password",
+      "InputType": "Password"
+    },
+    {
+      "FieldName": "$MaxUsers",
+      "ParamFieldName": "/Script/Engine.GameSession.MaxPlayers",
+      "DefaultValue": "16",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.$MaxUsers.name",
+      "Description": "setting.$MaxUsers.desc",
+      "Keywords": "maximum,players,clients,limit,maxplayers",
+      "InputType": "number",
+      "Placeholder": "16",
+      "Suffix": "players",
+      "MinValue": 1
+    },
+    {
+      "FieldName": "WhitelistedPlayers",
+      "ParamFieldName": "WhitelistedPlayers",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.WhitelistedPlayers.name",
+      "Description": "setting.WhitelistedPlayers.desc",
+      "Keywords": "server,whitelisted,players,WhitelistedPlayers",
+      "InputType": "hidden"
+    },
+    {
+      "FieldName": "bVACEnabled",
+      "ParamFieldName": "OnlineSubsystemSteam.bVACEnabled",
+      "DefaultValue": "0",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.bVACEnabled.name",
+      "Description": "setting.bVACEnabled.desc",
+      "Keywords": "valve,anti,cheat,vac,VACEnabled",
+      "InputType": "checkbox",
+      "EnumValues": {
+        "False": "0",
+        "True": "1"
+      }
+    },
+    {
+      "FieldName": "AdminSteamIDs",
+      "ParamFieldName": "AdminSteamIDs",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.AdminSteamIDs.name",
+      "Description": "setting.AdminSteamIDs.desc",
+      "Keywords": "server,admins,AdminSteamIDs",
+      "InputType": "hidden"
+    },
+    {
+      "FieldName": "SuperAdminSteamIDs",
+      "ParamFieldName": "SuperAdminSteamIDs",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.SuperAdminSteamIDs.name",
+      "Description": "setting.SuperAdminSteamIDs.desc",
+      "Keywords": "super,server,admins,SuperAdminSteamIDs",
+      "InputType": "hidden"
+    },
+    {
+      "FieldName": "HeartbeatInterval",
+      "ParamFieldName": "/Script/Vein.VeinGameSession.HeartbeatInterval",
+      "DefaultValue": "5.0",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.HeartbeatInterval.name",
+      "Description": "setting.HeartbeatInterval.desc",
+      "Keywords": "heartbeat,interval,HeartbeatInterval",
+      "InputType": "number",
+      "Placeholder": "5.0",
+      "Suffix": "seconds"
+    },
+    {
+      "FieldName": "GS_ShowScoreboardBadges",
+      "ParamFieldName": "/Script/Vein.ServerSettings.GS_ShowScoreboardBadges",
+      "DefaultValue": "0",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.GS_ShowScoreboardBadges.name",
+      "Description": "setting.GS_ShowScoreboardBadges.desc",
+      "Keywords": "show,admin,scoreboard,badges,GS_ShowScoreboardBadges",
+      "InputType": "checkbox",
+      "EnumValues": {
+        "False": "0",
+        "True": "1"
+      }
+    },
+    {
+      "FieldName": "MultiHome",
+      "ParamFieldName": "MultiHome",
+      "DefaultValue": "",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.MultiHome.name",
+      "Description": "setting.MultiHome.desc",
+      "Keywords": "multihome,binding",
+      "InputType": "checkbox",
+      "EnumValues": {
+        "False": "",
+        "True": "-MultiHome={{$ApplicationIPBinding}} "
+      }
+    },
+    {
+      "FieldName": "GameSessionUserSettings",
+      "ParamFieldName": "GameSessionUserSettings",
+      "DefaultValue": "",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.GameSessionUserSettings.name",
+      "Description": "setting.GameSessionUserSettings.desc",
+      "Keywords": "additional,gamesession,settings,custom",
+      "InputType": "Textarea"
+    },
+    {
+      "FieldName": "VeinGameSessionUserSettings",
+      "ParamFieldName": "VeinGameSessionUserSettings",
+      "DefaultValue": "",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.VeinGameSessionUserSettings.name",
+      "Description": "setting.VeinGameSessionUserSettings.desc",
+      "Keywords": "additional,veingamesession,settings,custom",
+      "InputType": "Textarea"
+    },
+    {
+      "FieldName": "VeinGameStateBaseUserSettings",
+      "ParamFieldName": "VeinGameStateBaseUserSettings",
+      "DefaultValue": "",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.VeinGameStateBaseUserSettings.name",
+      "Description": "setting.VeinGameStateBaseUserSettings.desc",
+      "Keywords": "additional,VeinGameStateBase,settings,custom",
+      "InputType": "Textarea"
+    },
+    {
+      "FieldName": "ServerSettingsUserSettings",
+      "ParamFieldName": "ServerSettingsUserSettings",
+      "DefaultValue": "",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.ServerSettingsUserSettings.name",
+      "Description": "setting.ServerSettingsUserSettings.desc",
+      "Keywords": "additional,serversettings,settings,custom",
+      "InputType": "Textarea"
+    },
+    {
+      "FieldName": "OnlineSubsystemSteamUserSettings",
+      "ParamFieldName": "OnlineSubsystemSteamUserSettings",
+      "DefaultValue": "",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.OnlineSubsystemSteamUserSettings.name",
+      "Description": "setting.OnlineSubsystemSteamUserSettings.desc",
+      "Keywords": "additional,onlinesubsystemsteam,settings,custom",
+      "InputType": "Textarea"
+    },
+    {
+      "FieldName": "ConsoleVariables",
+      "ParamFieldName": "ConsoleVariables",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.ConsoleVariables.name",
+      "Description": "setting.ConsoleVariables.desc",
+      "Keywords": "console,variables,gameplay,settings",
+      "InputType": "hidden"
+    },
+    {
+      "FieldName": "ServerBranch",
+      "ParamFieldName": "ServerBranch",
+      "DefaultValue": "public",
+      "Category": "category.updates",
+      "Subcategory": "category.steam-downloads:download",
+      "DisplayName": "setting.ServerBranch.name",
+      "Description": "setting.ServerBranch.desc",
+      "Keywords": "server,branch,depot",
+      "InputType": "enum",
+      "EnumValues": {
+        "public": "setting.ServerBranch.value.public",
+        "experimental": "setting.ServerBranch.value.experimental",
+        "0.022h10": "setting.ServerBranch.value.v0_022h10"
+      }
+    },
+    {
+      "FieldName": "$ApplicationIPBinding",
+      "DefaultValue": "0.0.0.0",
+      "Category": "category.networking:lan",
+      "DisplayName": "setting.$ApplicationIPBinding.name",
+      "Description": "setting.$ApplicationIPBinding.desc",
+      "Keywords": "ip,binding,bind,address,interface",
+      "InputType": "text",
+      "Placeholder": "0.0.0.0"
+    }
+  ],
+  "ConfigFileMappings": [
+    {
+      "ConfigFile": "Vein/Saved/Config/WindowsServer/Game.ini",
+      "ConfigType": "ini",
+      "ConfigFormat": "{0}{1}",
+      "Subsections": [
+        {
+          "Heading": "/Script/Engine.GameSession",
+          "SettingMappings": {
+            "MaxPlayers=": "$MaxUsers",
+            "": "GameSessionUserSettings"
+          }
+        },
+        {
+          "Heading": "/Script/Vein.VeinGameSession",
+          "SettingMappings": {
+            "bPublic=": "bPublic",
+            "ServerName=": "ServerName",
+            "ServerDescription=": "ServerDescription",
+            "BindAddr=": "$ApplicationIPBinding",
+            "HeartbeatInterval=": "HeartbeatInterval",
+            "Password=": "Password",
+            "": "VeinGameSessionUserSettings"
+          }
+        },
+        {
+          "Heading": "/Script/Vein.VeinGameStateBase",
+          "SettingMappings": {
+            "": "VeinGameStateBaseUserSettings"
+          }
+        },
+        {
+          "Heading": "OnlineSubsystemSteam",
+          "SettingMappings": {
+            "bVACEnabled=": "bVACEnabled",
+            "": "OnlineSubsystemSteamUserSettings"
+          }
+        },
+        {
+          "Heading": "/Script/Vein.ServerSettings",
+          "SettingMappings": {
+            "GS_ShowScoreboardBadges=": "GS_ShowScoreboardBadges",
+            "": "ServerSettingsUserSettings"
+          }
+        }
+      ]
+    },
+    {
+      "ConfigFile": "Vein/Saved/Config/LinuxServer/Game.ini",
+      "ConfigType": "ini",
+      "ConfigFormat": "{0}{1}",
+      "Subsections": [
+        {
+          "Heading": "/Script/Engine.GameSession",
+          "SettingMappings": {
+            "MaxPlayers=": "$MaxUsers",
+            "": "GameSessionUserSettings"
+          }
+        },
+        {
+          "Heading": "/Script/Vein.VeinGameSession",
+          "SettingMappings": {
+            "bPublic=": "bPublic",
+            "ServerName=": "ServerName",
+            "ServerDescription=": "ServerDescription",
+            "BindAddr=": "$ApplicationIPBinding",
+            "HeartbeatInterval=": "HeartbeatInterval",
+            "Password=": "Password",
+            "": "VeinGameSessionUserSettings"
+          }
+        },
+        {
+          "Heading": "/Script/Vein.VeinGameStateBase",
+          "SettingMappings": {
+            "": "VeinGameStateBaseUserSettings"
+          }
+        },
+        {
+          "Heading": "OnlineSubsystemSteam",
+          "SettingMappings": {
+            "bVACEnabled=": "bVACEnabled",
+            "": "OnlineSubsystemSteamUserSettings"
+          }
+        },
+        {
+          "Heading": "/Script/Vein.ServerSettings",
+          "SettingMappings": {
+            "GS_ShowScoreboardBadges=": "GS_ShowScoreboardBadges",
+            "": "ServerSettingsUserSettings"
+          }
+        }
+      ]
+    }
+  ],
+  "Locale": {
+    "en": {
+      "meta.name": "VEIN",
+      "meta.description": "VEIN Dedicated Server",
+      "category.vein": "VEIN",
+      "category.server": "Server",
+      "category.updates": "Updates",
+      "category.steam-downloads": "Steam Downloads",
+      "category.networking": "Networking",
+      "setting.ServerName.name": "Server Name",
+      "setting.ServerName.desc": "Sets the name of the server that is shown in the server browser",
+      "setting.ServerDescription.name": "Server Description",
+      "setting.ServerDescription.desc": "Sets the description of the server that is shown in the server browser",
+      "setting.bPublic.name": "Make Server Public",
+      "setting.bPublic.desc": "If enabled, the server will be listed in the server browser",
+      "setting.Password.name": "Server Password",
+      "setting.Password.desc": "Sets the password required to connect to the server. Default is no password",
+      "setting.$MaxUsers.name": "Player Limit",
+      "setting.$MaxUsers.desc": "Sets the maximum number of players that may connect to the server at one time",
+      "setting.WhitelistedPlayers.name": "Whitelisted Players",
+      "setting.WhitelistedPlayers.desc": "Whitelisted players can be specified by their [Steam64 IDs](https://steamid.io/) under Additional VeinGameStateBase Settings. Format is \"WhitelistedPlayers=58475847389109874\" (don't include quotes). One player per line. If any whitelisted players are specified, only those players will be able to join the server",
+      "setting.bVACEnabled.name": "Enable Valve Anti-Cheat",
+      "setting.bVACEnabled.desc": "If set, Valve Anti-Cheat (VAC) will be enabled",
+      "setting.AdminSteamIDs.name": "Server Admins",
+      "setting.AdminSteamIDs.desc": "Server admins can be specified by their [Steam64 IDs](https://steamid.io/) under Additional VeinGameSession Settings. Format is \"AdminSteamIDs=58475847389109874\" (don't include quotes). One admin per line",
+      "setting.SuperAdminSteamIDs.name": "Super Server Admins",
+      "setting.SuperAdminSteamIDs.desc": "Super server admins (admins that can grant or demote admin ranks in-game) can be specified by their [Steam64 IDs](https://steamid.io/) under Additional VeinGameSession Settings. Format is \"SuperAdminSteamIDs=58475847389109874\" (don't include quotes). One super admin per line",
+      "setting.HeartbeatInterval.name": "Heartbeat Interval",
+      "setting.HeartbeatInterval.desc": "Sets the interval between server heartbeats",
+      "setting.GS_ShowScoreboardBadges.name": "Show Admin Scoreboard Badges",
+      "setting.GS_ShowScoreboardBadges.desc": "If set, scoreboard badges will be shown for admins and super admins",
+      "setting.MultiHome.name": "Enable MultiHome",
+      "setting.MultiHome.desc": "If set, the MultiHome command line argument will be set to the instance's Application IP Binding",
+      "setting.GameSessionUserSettings.name": "Additional GameSession Settings",
+      "setting.GameSessionUserSettings.desc": "Specifies additional settings to include in the [/Script/Engine.GameSession] section of Game.ini that are not otherwise set by AMP. One setting per line",
+      "setting.VeinGameSessionUserSettings.name": "Additional VeinGameSession Settings",
+      "setting.VeinGameSessionUserSettings.desc": "Specifies additional settings to include in the [/Script/Vein.VeinGameSession] section of Game.ini that are not otherwise set by AMP. One setting per line",
+      "setting.VeinGameStateBaseUserSettings.name": "Additional VeinGameStateBase Settings",
+      "setting.VeinGameStateBaseUserSettings.desc": "Specifies additional settings to include in the [/Script/Vein.VeinGameStateBase] section of Game.ini that are not otherwise set by AMP. One setting per line",
+      "setting.ServerSettingsUserSettings.name": "Additional ServerSettings Settings",
+      "setting.ServerSettingsUserSettings.desc": "Specifies additional settings to include in the [/Script/Vein.ServerSettings] section of Game.ini that are not otherwise set by AMP. One setting per line",
+      "setting.OnlineSubsystemSteamUserSettings.name": "Additional OnlineSubsystem Settings",
+      "setting.OnlineSubsystemSteamUserSettings.desc": "Specifies additional settings to include in the [OnlineSubsystem] section of Game.ini that are not otherwise set by AMP. One setting per line",
+      "setting.ConsoleVariables.name": "Gameplay Settings",
+      "setting.ConsoleVariables.desc": "[Console variables](https://ramjet.notion.site/Console-Variable-List-279f9ec29f178049a1c7dec3d070e5e9) to control the server's gameplay can be set in the [ConsoleVariables] section of Engine.ini",
+      "setting.ServerBranch.name": "Server Branch",
+      "setting.ServerBranch.desc": "Sets the server branch to install. Update the server after switching branches",
+      "setting.ServerBranch.value.public": "Public (default)",
+      "setting.ServerBranch.value.experimental": "Experimental builds",
+      "setting.ServerBranch.value.v0_022h10": "Version 0.022 Hotfix 10",
+      "setting.$ApplicationIPBinding.name": "IP Binding",
+      "setting.$ApplicationIPBinding.desc": "The network address the server binds its ports to. 0.0.0.0 binds every interface (recommended for most setups); set a specific address on multi-IP hosts.",
+      "port.GamePort.name": "Game Port",
+      "port.GamePort.desc": "Port for main game traffic",
+      "port.QueryPort.name": "Query Port",
+      "port.QueryPort.desc": "Port for Steam query traffic",
+      "port.RCONPort.name": "RCON Port",
+      "port.RCONPort.desc": "Port for RCON traffic"
+    }
+  }
+}
