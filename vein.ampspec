@@ -26,7 +26,8 @@
     "MaxUsers": 16,
     "EnvironmentVariables": {
       "LD_LIBRARY_PATH": "{{$FullRootDir}}linux64:%LD_LIBRARY_PATH%",
-      "SteamAppId": "1857950"
+      "SteamAppId": "1857950",
+      "VEIN_WRAPPER_LOG": "{{WrapperLog}}"
     }
   },
   "Metadata": {
@@ -330,6 +331,21 @@
       }
     },
     {
+      "FieldName": "WrapperLog",
+      "ParamFieldName": "WrapperLog",
+      "DefaultValue": "",
+      "Category": "category.vein:stadia_controller",
+      "Subcategory": "category.server:dns:1",
+      "DisplayName": "setting.WrapperLog.name",
+      "Description": "setting.WrapperLog.desc",
+      "Keywords": "wrapper,log,debug,diagnostics",
+      "InputType": "checkbox",
+      "EnumValues": {
+        "False": "",
+        "True": "1"
+      }
+    },
+    {
       "FieldName": "GameSessionUserSettings",
       "ParamFieldName": "GameSessionUserSettings",
       "DefaultValue": "",
@@ -548,6 +564,8 @@
       "setting.GS_ShowScoreboardBadges.desc": "If set, scoreboard badges will be shown for admins and super admins",
       "setting.MultiHome.name": "Enable MultiHome",
       "setting.MultiHome.desc": "If set, the MultiHome command line argument will be set to the instance's Application IP Binding",
+      "setting.WrapperLog.name": "Wrapper Debug Logging",
+      "setting.WrapperLog.desc": "If set, the Windows shutdown wrapper writes diagnostic logs to 'VeinServerWrapper.log' in 'Vein/Binaries/Win64'. Enable only when troubleshooting start or stop problems",
       "setting.GameSessionUserSettings.name": "Additional GameSession Settings",
       "setting.GameSessionUserSettings.desc": "Specifies additional settings to include in the [/Script/Engine.GameSession] section of Game.ini that are not otherwise set by AMP. One setting per line",
       "setting.VeinGameSessionUserSettings.name": "Additional VeinGameSession Settings",
