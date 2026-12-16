@@ -1,6 +1,6 @@
 // MiscreatedServerWrapper.cs
 // Wraps MiscreatedServer.exe for headless Windows service managers (e.g. AMP 3).
-// Reads "stop" from stdin and sends the clean shutdown command "do_shutdown 45" to the
+// Reads "stop" from stdin and sends the clean shutdown command "do_shutdown 60" to the
 // server's built-in HTTP RCON (XML-RPC on 127.0.0.1, game port + 4) so the server
 // announces the shutdown to players, kicks them, saves and exits with code 0.
 //
@@ -34,8 +34,8 @@ class MiscreatedServerWrapper
 {
     const int STD_INPUT_HANDLE = -10;
 
-    // do_shutdown accepts 45-600 seconds (default 60). 45 is the shortest countdown.
-    const int ShutdownCountdownSeconds = 45;
+    // do_shutdown accepts 45-600 seconds (default 60). 60 is the server's default countdown.
+    const int ShutdownCountdownSeconds = 60;
     // The server may still be loading its level when stop is requested; keep retrying
     // the RCON handshake (the HTTP listener only answers once the main thread is free).
     const int ShutdownAttemptWindowSeconds = 60;

@@ -1,9 +1,9 @@
 #!/bin/bash
 # miscreated-server-wrapper.sh
 # Wraps the Miscreated dedicated server (run via Wine + Xvfb on Linux) for AMP 3.
-# Reads "stop" from stdin and sends the clean shutdown command "do_shutdown 45" to the
+# Reads "stop" from stdin and sends the clean shutdown command "do_shutdown 60" to the
 # server's built-in HTTP RCON (XML-RPC on 127.0.0.1, game port + 4): challenge ->
-# authenticate <md5(challenge:http_password)> -> do_shutdown 45, all on one keep-alive
+# authenticate <md5(challenge:http_password)> -> do_shutdown 60, all on one keep-alive
 # connection. The server announces the shutdown, kicks players and exits cleanly.
 # The RCON password is read from "http_password" in hosting.cfg (server directory) and
 # the RCON port is derived from -sv_port (port + 4).
@@ -12,7 +12,7 @@
 
 SERVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HOSTING_CFG="$SERVER_DIR/hosting.cfg"
-SHUTDOWN_SECONDS=45
+SHUTDOWN_SECONDS=60
 SHUTDOWN_RETRY_WINDOW=60
 SHUTDOWN_RETRY_DELAY=5
 
